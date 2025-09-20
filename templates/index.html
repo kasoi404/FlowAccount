@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Leave Requests - FlowAccount{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Leave Requests</h1>
+  <a class="btn btn-success" href="{{ url_for('new_request') }}">Submit New Request</a>
+</div>
+
+<form class="row gy-2 gx-3 align-items-center mb-4" method="get">
+  <div class="col-auto">
+    <label class="form-label" for="status">Filter by status</label>
+    <select class="form-select" id="status" name="status" onchange="this.form.submit()">
+      <option value="" {% if not selected_status %}selected{% endif %}>All</option>
+      {% for status in statuses %}
+      <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if requests %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Employee</th>
+        <th scope="col">Type</th>
+        <th scope="col">Dates</th>
+        <th scope="col">Status</th>
+        <th scope="col">Submitted</th>
+        <th scope="col"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for leave in requests %}
+      <tr>
+        <td>{{ leave.employee_name }}</td>
+        <td>{{ leave.leave_type }}</td>
+        <td>{{ leave.start_date.strftime('%Y-%m-%d') }} → {{ leave.end_date.strftime('%Y-%m-%d') }}</td>
+        <td>
+          <span class="badge status-{{ leave.status | lower }}">{{ leave.status }}</span>
+        </td>
+        <td>{{ leave.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><a class="btn btn-outline-primary btn-sm" href="{{ url_for('request_detail', request_id=leave.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">No leave requests have been submitted yet.</div>
+{% endif %}
+{% endblock %}
