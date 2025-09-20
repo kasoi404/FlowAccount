@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ leave_request.id }} - FlowAccount{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Leave Request #{{ leave_request.id }}</h1>
+    <p class="text-muted mb-0">Submitted {{ leave_request.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Back to list</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Employee</dt>
+      <dd class="col-sm-9">{{ leave_request.employee_name }} ({{ leave_request.email }})</dd>
+
+      <dt class="col-sm-3">Leave Type</dt>
+      <dd class="col-sm-9">{{ leave_request.leave_type }}</dd>
+
+      <dt class="col-sm-3">Dates</dt>
+      <dd class="col-sm-9">{{ leave_request.start_date.strftime('%Y-%m-%d') }} → {{ leave_request.end_date.strftime('%Y-%m-%d') }}</dd>
+
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><span class="badge status-{{ leave_request.status | lower }}">{{ leave_request.status }}</span></dd>
+
+      <dt class="col-sm-3">Reason</dt>
+      <dd class="col-sm-9">{{ leave_request.reason }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Update Status</h2>
+    <form action="{{ url_for('update_status', request_id=leave_request.id) }}" method="post" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="btn-group" role="group">
+        {% for status in ["Pending", "Approved", "Rejected"] %}
+        <input type="radio" class="btn-check" name="status" id="status-{{ status.lower() }}" value="{{ status }}" autocomplete="off" {% if leave_request.status == status %}checked{% endif %} />
+        <label class="btn btn-outline-primary" for="status-{{ status.lower() }}">{{ status }}</label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
